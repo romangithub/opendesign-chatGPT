@@ -1,0 +1,34 @@
+services:
+  daemon:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    working_dir: /app/apps/daemon
+    command: node dist/cli.js --port 7456 --host 0.0.0.0 --no-open
+    ports:
+      - "7457:7456"
+    volumes:
+      - opendesign-data:/root/.open-design
+      - codex-auth:/root/.codex
+    environment:
+      - NODE_OPTIONS=--max-old-space-size=4096
+      - OD_PORT=7456
+      - OD_BIND_HOST=0.0.0.0
+
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    working_dir: /app
+    command: pnpm --filter web dev
+    ports:
+      - "3002:3000"
+    environment:
+      - DAEMON_ORIGIN=http://daemon:7456
+      - NODE_OPTIONS=--max-old-space-size=4096
+    depends_on:
+      - daemon
+
+volumes:
+  opendesign-data:
+  codex-auth:
